@@ -114,6 +114,7 @@
     "test:server": "cd server && npm test",
     "test:package-contract": "node --test scripts/npm-package-contract.test.mjs",
     "test": "npm run test:webview && npm run test:server && npm run test:package-contract",
+    "office": "node dist/cli.js --port 7411 --no-terminal",
     "verify:npm-package": "node scripts/verify-npm-package.mjs",
     "e2e": "node scripts/run-e2e.mjs",
     "e2e:debug": "node scripts/run-e2e.mjs --debug",

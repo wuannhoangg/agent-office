@@ -163,7 +163,7 @@ export function stepBefore(
 export function stepTitle(step: StepId, installFailed: boolean): string {
   switch (step) {
     case 'welcome':
-      return 'Welcome to Pixel Agents!';
+      return 'Welcome to Agent Office!';
     case 'claudeCode':
       return 'First, get Claude Code';
     case 'signIn':
@@ -209,7 +209,7 @@ export function stepLines(
   const hello = facts.returning && facts.first ? ['Hi again!'] : [];
   if (step === 'welcome') {
     return [
-      `Hi, I'm ${facts.greeterName}. Welcome to Pixel Agents!`,
+      `Hi, I'm ${facts.greeterName}. Welcome to Agent Office!`,
       'In this office, your AI agents become tiny pixel characters.',
       "They type at their desks while they work, wander off when they're done, and speak up when they need you.",
     ];

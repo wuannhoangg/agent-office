@@ -466,7 +466,7 @@ test.describe('Standalone / a returning user with the usage bars on', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible({ timeout: 30_000 });
     expect(await readIntro(dialog)).toContain("Hi again! We've added some new features");
-    await expect(dialog).not.toContainText('Welcome to Pixel Agents!');
+    await expect(dialog).not.toContainText('Welcome to Agent Office!');
     await expect(introChoice(dialog, 'hooks')).toBeVisible();
     await expect(introChoice(dialog, 'mcp')).toBeVisible();
     await expect(introChoice(dialog, 'usage')).toHaveCount(0);
@@ -487,7 +487,7 @@ test.describe('Standalone / Pixel Office MCP step alone', () => {
     // Greeted again, not welcomed: what is new, then the boxes.
     expect(await readIntro(dialog)).toContain("Hi again! We've added some new features");
     await expect(introChoice(dialog, 'mcp')).toBeVisible();
-    await expect(dialog).not.toContainText('Welcome to Pixel Agents!');
+    await expect(dialog).not.toContainText('Welcome to Agent Office!');
     await expect(dialog).not.toContainText('settings.json');
 
     await finishIntro(dialog, { mcp: true });

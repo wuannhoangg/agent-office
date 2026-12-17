@@ -95,7 +95,7 @@ export async function backInIntro(dialog: Locator, target: Locator): Promise<voi
  * may not come).
  */
 export async function advanceIntroToChoices(dialog: Locator): Promise<void> {
-  await expect(dialog).toContainText('Welcome to Pixel Agents!');
+  await expect(dialog).toContainText('Welcome to Agent Office!');
   await readIntro(dialog);
   const choices = dialog.getByText('Pick what to turn on');
   if (!(await choices.isVisible())) {

@@ -21,7 +21,7 @@ test.describe('Standalone / sign-in', () => {
   }) => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible({ timeout: 30_000 });
-    await expect(dialog).toContainText('Welcome to Pixel Agents!');
+    await expect(dialog).toContainText('Welcome to Agent Office!');
 
     // The sign-in step, not the choices.
     expect(await readIntro(dialog)).toContain("isn't signed in to Claude Code");

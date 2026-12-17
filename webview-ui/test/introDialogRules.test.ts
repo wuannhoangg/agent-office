@@ -154,7 +154,7 @@ test('Back passes over a sign-in with nothing left to ask, as the index rule did
 });
 
 test("each step's title, the closing one saying a failed install", () => {
-  expect(stepTitle('welcome', false)).toBe('Welcome to Pixel Agents!');
+  expect(stepTitle('welcome', false)).toBe('Welcome to Agent Office!');
   expect(stepTitle('signIn', false)).toBe('Sign in to Claude Code');
   expect(stepTitle('closing', false)).toBe("You're all set!");
   expect(stepTitle('closing', true)).toBe("Hooks couldn't be installed");
@@ -172,7 +172,7 @@ test("the greeter's lines: the goodbye first, the dialog's own steps, else the m
     choiceCount: 3,
     invite: 'first' as const,
   };
-  expect(stepLines('welcome', facts)[0]).toBe("Hi, I'm Byte. Welcome to Pixel Agents!");
+  expect(stepLines('welcome', facts)[0]).toBe("Hi, I'm Byte. Welcome to Agent Office!");
   expect(stepLines('welcome', { ...facts, farewell: true })).toEqual(['Enjoy your new office!']);
   expect(stepLines('choices', facts)).toEqual([
     'Pick what to turn on. You can change any of these later in Settings.',

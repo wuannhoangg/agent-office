@@ -126,7 +126,7 @@ test.describe('Standalone / Settings window', () => {
       if (id === 'about') {
         // About's heading is the project's wordmark; the page is still named About.
         await expect(categoryPage).toHaveAccessibleName('About');
-        await expect(categoryPage.getByRole('heading', { name: 'Pixel Agents' })).toBeVisible();
+        await expect(categoryPage.getByRole('heading', { name: 'Agent Office' })).toBeVisible();
         await expect(categoryPage.getByRole('heading', { name: 'About' })).toHaveCount(0);
       } else {
         await expect(
@@ -411,17 +411,19 @@ test.describe('Standalone / Settings window', () => {
 
     const about = await openSettingsCategory(settingsWindow(page), 'about');
     await expect(about.locator('[data-testid="settings-row"]')).toHaveCount(0);
-    await expect(about.getByRole('heading', { name: 'Pixel Agents' })).toBeVisible();
+    await expect(about.getByRole('heading', { name: 'Agent Office' })).toBeVisible();
     await expect(about.getByTestId('about-version')).toHaveAccessibleName(/^Version \d+\.\d+\.\d+/);
-    await expect(about).toContainText('created by Pablo De Lucca');
-    const links = about.getByRole('navigation', { name: 'Pixel Agents links' }).getByRole('link');
-    await expect(links).toHaveText(['Website', 'GitHub', 'Discord']);
-    await expect(links.nth(0)).toHaveAttribute('href', 'https://pixel-agents.com');
-    await expect(links.nth(1)).toHaveAttribute(
+    await expect(about).toContainText('fork of Pixel Agents by Pablo De Lucca');
+    const links = about.getByRole('navigation', { name: 'Agent Office links' }).getByRole('link');
+    await expect(links).toHaveText(['Upstream: Pixel Agents', 'Agent Office on GitHub']);
+    await expect(links.nth(0)).toHaveAttribute(
       'href',
       'https://github.com/pixel-agents-hq/pixel-agents',
     );
-    await expect(links.nth(2)).toHaveAttribute('href', /^https:\/\/discord\.gg\//);
+    await expect(links.nth(1)).toHaveAttribute(
+      'href',
+      'https://github.com/wuannhoangg/agent-office',
+    );
     // The contributors, the two leads first, each a link to their profile; the author is not one of them.
     await expect(about.getByRole('heading', { name: 'Contributors' })).toBeVisible();
     const contributors = about.getByTestId('about-contributors').getByRole('link');
@@ -433,7 +435,7 @@ test.describe('Standalone / Settings window', () => {
     // Centred and whole: the wordmark's middle is the page's middle, and it fits inside the page.
     const [pageBox, logoBox] = await Promise.all([
       about.boundingBox(),
-      about.getByRole('heading', { name: 'Pixel Agents' }).boundingBox(),
+      about.getByRole('heading', { name: 'Agent Office' }).boundingBox(),
     ]);
     expect(logoBox!.x).toBeGreaterThan(pageBox!.x);
     expect(logoBox!.x + logoBox!.width).toBeLessThan(pageBox!.x + pageBox!.width);
@@ -469,7 +471,7 @@ test.describe('Standalone / Settings window, the Intro replayed', () => {
 
     // On its first message: the x at the box's right end, level with the greeter's name.
     let dialog = await replay();
-    await expect(dialog).toContainText('Welcome to Pixel Agents!');
+    await expect(dialog).toContainText('Welcome to Agent Office!');
     await page.screenshot({ path: test.info().outputPath('replay-first.png') });
     await dialog.getByRole('button', { name: 'Close the Intro' }).click();
     await expect(dialog).toBeHidden();

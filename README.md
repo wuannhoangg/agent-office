@@ -1,4 +1,34 @@
+# Agent Office
+
+Agent Office is a pixel-art office that shows every AI worker — from OmniRoute free models, Gemini CLI and Claude subagents — as a character at a desk. Workers walk to their seats, type while they run tools, read while they search, and flag when they need input. It runs as a standalone local web app, built on the Pixel Agents codebase.
+
 > **agent-office** is a work-in-progress fork of [pixel-agents](https://github.com/pablodelucca/pixel-agents) (MIT), being extended to show agents from more tools (OpenCode, Gemini/Antigravity) in one pixel office. Upstream text below is unchanged for now. See [NOTICE.md](NOTICE.md) for credits.
+
+## Quick start
+
+```sh
+npm install
+npm run build
+npm run office
+```
+
+Then open the URL the server prints (it includes the `?token=` that grants access).
+
+## Show a CLI worker in the office
+
+Run a CLI worker through `ao-run` to mirror its activity into the office:
+
+```sh
+node tools/ao-run/ao-run.mjs --source opencode --label game-coder -- opencode.exe run --model anthropic/claude-sonnet-4 "fix the failing test"
+```
+
+Sources are `opencode`, `agy` or `custom`; see [tools/ao-run/README.md](tools/ao-run/README.md) for the full options and the wire format in [docs/ao/wire-format.md](docs/ao/wire-format.md).
+
+## Credits
+
+Pixel Agents by Pablo De Lucca, MIT licence. See [NOTICE.md](NOTICE.md) for credits and attribution.
+
+## Upstream README (Pixel Agents)
 
 <h1 align="center">
   <a href="https://github.com/pixel-agents-hq/pixel-agents/discussions">

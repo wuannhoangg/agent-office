@@ -139,7 +139,7 @@ test.describe('Hooks consent gate', () => {
 
     narrator.step('waiting for the first-run Intro');
     const dialog = await openConsentDialog(frame);
-    await expect(dialog).toContainText('Welcome to Pixel Agents!');
+    await expect(dialog).toContainText('Welcome to Agent Office!');
 
     // Diegetic: a greeter character speaks the tour in a dialog box along the
     // office's foot, FULLY on screen, and the camera centres the character in
