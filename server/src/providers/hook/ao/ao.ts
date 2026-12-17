@@ -25,6 +25,7 @@ import {
   AO_EVENT_TOOL_END,
   AO_EVENT_TOOL_START,
   AO_EVENT_TURN_END,
+  AO_LABEL_MAX_LENGTH,
   AO_PERMISSION_EXEMPT_TOOL_NAMES,
   AO_PROTOCOL_VERSION,
   AO_PROVIDER_ID,
@@ -43,6 +44,18 @@ import {
 /** A non-empty string, else undefined. */
 function nonEmptyString(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+/** A worker's label, sanitized: control characters removed, whitespace
+ *  collapsed and trimmed, cut to AO_LABEL_MAX_LENGTH; empty = undefined. */
+function sanitizedLabel(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const label = value
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, AO_LABEL_MAX_LENGTH);
+  return label.length > 0 ? label : undefined;
 }
 
 /** What an event's `tool` object says, or null when it cannot name the call. */
@@ -90,12 +103,15 @@ export function normalizeHookEvent(
 /** The AgentEvent one wire `event` maps to, or null when a required field is missing. */
 function normalizeEventOf(eventName: string, raw: Record<string, unknown>): AgentEvent | null {
   switch (eventName) {
-    case AO_EVENT_SESSION_START:
+    case AO_EVENT_SESSION_START: {
+      const label = sanitizedLabel(raw.label);
       return {
         kind: 'sessionStart',
         source: nonEmptyString(raw.source),
         cwd: nonEmptyString(raw.cwd),
+        ...(label ? { label } : {}),
       };
+    }
 
     case AO_EVENT_TOOL_START: {
       const tool = toolOf(raw);

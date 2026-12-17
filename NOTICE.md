@@ -29,5 +29,6 @@ unchanged (see `LICENSE`); this file records where the code came from.
 - Removed upstream's release, funding, badge, dependabot and CI workflow files (they publish under the upstream author's name or cost CI time). CI will be re-added for this repo.
 - README: added a fork banner at the top.
 - `ao` HookProvider (`server/src/providers/hook/ao/`): generic HTTP event provider (docs/ao/wire-format.md), registered in `server/src/providers/index.ts`; adds `installsHooks` / `adoptsSessionsAnywhere` flags to `HookProvider`, and makes the hook route + handler resolve the provider by id.
+- `ao` `label`: sanitized on `session_start` (control chars removed, whitespace collapsed, max 40 chars) and shown as the character's Nickname through adoption.
 
 (Updated as work lands.)

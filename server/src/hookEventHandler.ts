@@ -40,6 +40,7 @@ interface SessionLifecycleCallbacks {
     transcriptPath: string | undefined,
     cwd: string,
     providerId: string,
+    label?: string,
   ) => void;
   /** Called when /clear is detected via hooks (SessionEnd reason=clear + SessionStart source=clear). */
   onSessionClear?: (
@@ -252,6 +253,7 @@ export class HookEventHandler {
           sessionId: event.session_id,
           transcriptPath,
           cwd: cwd ?? '',
+          ...(normEvent.label ? { label: normEvent.label } : {}),
         });
       } else {
         if (debug && tracked)
@@ -280,12 +282,22 @@ export class HookEventHandler {
         console.log(
           `[Pixel Agents] Hook: ${eventName} confirmed external session ${event.session_id.slice(0, 8)}..., notifying host`,
         );
-      this.lifecycleCallbacks.onExternalSessionDetected?.(
-        pending.sessionId,
-        pending.transcriptPath,
-        pending.cwd,
-        providerId,
-      );
+      if (pending.label !== undefined) {
+        this.lifecycleCallbacks.onExternalSessionDetected?.(
+          pending.sessionId,
+          pending.transcriptPath,
+          pending.cwd,
+          providerId,
+          pending.label,
+        );
+      } else {
+        this.lifecycleCallbacks.onExternalSessionDetected?.(
+          pending.sessionId,
+          pending.transcriptPath,
+          pending.cwd,
+          providerId,
+        );
+      }
       // Re-process this event now that the agent exists
       this.handleEvent(providerId, event);
       return;

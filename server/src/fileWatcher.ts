@@ -1078,6 +1078,7 @@ export function adoptExternalSessionFromHook(
 
   persistAgents: () => void,
   onAgentCreated?: (agent: AgentState) => void,
+  label?: string,
 ): void {
   if (transcriptPath) {
     // File-based provider (Claude, Codex): adopt with JSONL file watching
@@ -1108,6 +1109,7 @@ export function adoptExternalSessionFromHook(
       persistAgents,
       directoryName,
       cwd,
+      label,
     );
 
     const adoptedAgent = [...agents.values()].find((a) => pathsMatch(a.jsonlFile, transcriptPath));
@@ -1142,6 +1144,7 @@ export function adoptExternalSessionFromHook(
       directoryName,
       worktree: located?.worktree,
       cwd: cwd || undefined,
+      ...(label ? { nickname: label } : {}),
     });
     assignPaletteIfNeeded(agent, agents);
     agents.set(id, agent);
@@ -1203,6 +1206,7 @@ function adoptExternalSession(
   persistAgents: () => void,
   directoryName?: string,
   cwd?: string,
+  label?: string,
 ): void {
   const id = nextAgentIdRef.current++;
   const fileOffset = initialReadOffset(jsonlFile);
@@ -1218,6 +1222,7 @@ function adoptExternalSession(
     lastDataAt: Date.now(),
     directoryName: located?.directoryName ?? directoryName,
     worktree: located?.worktree,
+    ...(label ? { nickname: label } : {}),
   });
 
   assignPaletteIfNeeded(agent, agents);

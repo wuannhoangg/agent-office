@@ -6,6 +6,8 @@ export interface PendingExternalSession {
   /** Transcript file path. Undefined for providers without transcripts (OpenCode, Copilot). */
   transcriptPath: string | undefined;
   cwd: string;
+  /** A display name the worker gave itself (ao `label`), shown as Nickname. */
+  label?: string;
 }
 
 /** An event waiting to be dispatched once its agent registers. */

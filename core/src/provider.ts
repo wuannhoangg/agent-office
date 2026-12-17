@@ -73,6 +73,9 @@ export type AgentEvent =
       /** Working directory the session was started in. Used to match pending
        *  external sessions against known Directories. */
       cwd?: string;
+      /** A display name the CLI worker gave itself; providers that have none
+       *  leave it unset. */
+      label?: string;
     }
   | { kind: 'sessionEnd'; reason?: string };
 

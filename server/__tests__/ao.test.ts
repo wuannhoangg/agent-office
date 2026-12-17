@@ -3,11 +3,13 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 
+import { agentCreatedMessage, existingAgentNicknames } from '../src/agentMessages.js';
 import { AgentRuntime } from '../src/agentRuntime.js';
 import { AgentStateStore } from '../src/agentStateStore.js';
 import { createHttpServer } from '../src/httpServer.js';
 import { aoProvider } from '../src/providers/hook/ao/ao.js';
 import {
+  AO_LABEL_MAX_LENGTH,
   AO_SESSION_ID_MAX_LENGTH,
   AO_TOOL_DETAIL_MAX_LENGTH,
 } from '../src/providers/hook/ao/constants.js';
@@ -61,21 +63,101 @@ describe('aoProvider', () => {
   });
 
   describe('normalizeHookEvent — every row of the mapping table', () => {
-    it('session_start → sessionStart with source, cwd and where', () => {
+    it('session_start → sessionStart with source, cwd, label and where', () => {
       expect(aoProvider.normalizeHookEvent(wire())).toEqual({
         sessionId: 'ses_abc123',
-        event: { kind: 'sessionStart', source: 'opencode', cwd: 'C:\\Users\\me\\project' },
+        event: {
+          kind: 'sessionStart',
+          source: 'opencode',
+          cwd: 'C:\\Users\\me\\project',
+          label: 'game-coder',
+        },
         where: { cwd: 'C:\\Users\\me\\project' },
       });
     });
 
     it('session_start passes a free-text source through and omits absent fields', () => {
       expect(
-        aoProvider.normalizeHookEvent(wire({ source: 'my-own-tool', cwd: undefined })),
+        aoProvider
+          .normalizeHookEvent(wire({ source: 'my-own-tool', cwd: undefined, label: undefined }))
+          ?.event,
       ).toEqual({
-        sessionId: 'ses_abc123',
-        event: { kind: 'sessionStart', source: 'my-own-tool', cwd: undefined },
+        kind: 'sessionStart',
+        source: 'my-own-tool',
+        cwd: undefined,
       });
+    });
+
+    it('session_start keeps the label', () => {
+      const result = aoProvider.normalizeHookEvent(wire({ label: 'ao-coder' }));
+      expect(result?.event).toEqual({
+        kind: 'sessionStart',
+        source: 'opencode',
+        cwd: 'C:\\Users\\me\\project',
+        label: 'ao-coder',
+      });
+    });
+
+    it('session_start sanitizes control characters, collapses whitespace and trims the label', () => {
+      const result = aoProvider.normalizeHookEvent(
+        wire({ label: ' \t ao\u0000  coder\u007f \n ' }),
+      );
+      expect(result?.event).toEqual({
+        kind: 'sessionStart',
+        source: 'opencode',
+        cwd: 'C:\\Users\\me\\project',
+        label: 'ao coder',
+      });
+    });
+
+    it('session_start cuts a label longer than AO_LABEL_MAX_LENGTH', () => {
+      const result = aoProvider.normalizeHookEvent(
+        wire({ label: 'x'.repeat(AO_LABEL_MAX_LENGTH + 10) }),
+      );
+      expect(result?.event).toEqual({
+        kind: 'sessionStart',
+        source: 'opencode',
+        cwd: 'C:\\Users\\me\\project',
+        label: 'x'.repeat(AO_LABEL_MAX_LENGTH),
+      });
+    });
+
+    it.each([
+      ['number', 42],
+      ['null', null],
+      ['object', { name: 'ao-coder' }],
+      ['boolean', true],
+    ])('session_start ignores a non-string label: %s', (_kind, label) => {
+      const result = aoProvider.normalizeHookEvent(wire({ label }));
+      expect(result?.event).toEqual({
+        kind: 'sessionStart',
+        source: 'opencode',
+        cwd: 'C:\\Users\\me\\project',
+      });
+      expect(result?.event).not.toHaveProperty('label');
+    });
+
+    it('session_start leaves the label unset when empty after sanitizing', () => {
+      const result = aoProvider.normalizeHookEvent(wire({ label: ' \u0000\t\n ' }));
+      expect(result?.event).not.toHaveProperty('label');
+    });
+
+    it('ignores the label on non-session_start events', () => {
+      const result = aoProvider.normalizeHookEvent(
+        wire({
+          event: 'tool_start',
+          cwd: undefined,
+          label: 'ao-coder',
+          tool: { id: 'call_1', name: 'read' },
+        }),
+      );
+      expect(result?.event).toEqual({
+        kind: 'toolStart',
+        toolId: 'call_1',
+        toolName: 'read',
+        input: undefined,
+      });
+      expect(result?.event).not.toHaveProperty('label');
     });
 
     it('tool_start → toolStart with tool id, name and input', () => {
@@ -289,6 +371,8 @@ describe('POST /api/hooks/ao over HTTP', () => {
     });
     const broadcasts: Array<Record<string, unknown>> = [];
     store.on('broadcast', (message) => broadcasts.push(message));
+    const created: Array<Record<string, unknown>> = [];
+    store.on('agentAdded', (id, agent) => created.push(agentCreatedMessage(id, agent)));
     const post = (body: unknown): Promise<Response> =>
       fetch(`http://127.0.0.1:${port}/api/hooks/ao`, {
         method: 'POST',
@@ -306,7 +390,7 @@ describe('POST /api/hooks/ao over HTTP', () => {
       expect(store.size).toBe(0);
 
       const start = await post(
-        wire({ session_id: 'ao_http_1', cwd: folder, label: 'game-coder' }),
+        wire({ session_id: 'ao_http_1', cwd: folder, label: 'ao-coder' }),
       );
       expect(start.status).toBe(200);
       // session_start alone is pending, awaiting a confirmation event.
@@ -326,6 +410,11 @@ describe('POST /api/hooks/ao over HTTP', () => {
       expect(agent.sessionId).toBe('ao_http_1');
       expect(agent.isExternal).toBe(true);
       expect(agent.cwd).toBe(folder);
+      expect(agent.nickname).toBe('ao-coder');
+      expect(existingAgentNicknames(store)).toEqual({ [agent.id]: 'ao-coder' });
+      expect(created).toContainEqual(
+        expect.objectContaining({ type: 'agentCreated', id: agent.id, nickname: 'ao-coder' }),
+      );
       expect(broadcasts).toContainEqual({
         type: 'agentToolStart',
         id: agent.id,
@@ -356,6 +445,29 @@ describe('POST /api/hooks/ao over HTTP', () => {
           .status,
       ).toBe(200);
       expect(store.size).toBe(0);
+
+      // A worker without a label gets no Nickname.
+      expect(
+        (await post(wire({ session_id: 'ao_http_2', cwd: folder, label: undefined }))).status,
+      ).toBe(200);
+      expect(
+        (
+          await post({
+            v: 1,
+            event: 'tool_start',
+            session_id: 'ao_http_2',
+            tool: { id: 'call_2', name: 'read' },
+          })
+        ).status,
+      ).toBe(200);
+      const [unlabeled] = [...store.values()];
+      expect(unlabeled.sessionId).toBe('ao_http_2');
+      expect(unlabeled.nickname).toBeUndefined();
+      expect(existingAgentNicknames(store)).toEqual({});
+      expect(created).toContainEqual(
+        expect.objectContaining({ type: 'agentCreated', id: unlabeled.id }),
+      );
+      expect(created.find((m) => m.id === unlabeled.id)?.nickname).toBeUndefined();
     } finally {
       await app.close();
       runtime.dispose();

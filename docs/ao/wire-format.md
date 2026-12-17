@@ -35,7 +35,7 @@ office server. The `ao-run` wrapper (`tools/ao-run/`) does this for CLI workers
 | `event`      | string | all                      | one of the events below. Unknown values are ignored (return null). |
 | `session_id` | string | all                      | stable id of this worker run. Non-empty, at most 200 chars. |
 | `source`     | string | `session_start`          | which tool: `opencode`, `agy`, `haiku`, `claude`, or free text. Shown as the session source. |
-| `label`      | string | optional                 | human name of the worker (e.g. the model combo). Informational. |
+| `label`      | string | optional                 | human name of the worker (e.g. the model combo), shown as the character's Nickname (sanitized, at most 40 chars). |
 | `cwd`        | string | `session_start`          | working directory of the worker. |
 | `tool`       | object | `tool_start`, `tool_end` | `{ id: string, name: string, input?: any }`. `id` is required for both; `name` required for `tool_start`. |
 | `reason`     | string | optional on `session_end`| why it ended, e.g. `exit 0`, `exit 1`, `killed`. |
@@ -44,7 +44,7 @@ office server. The `ao-run` wrapper (`tools/ao-run/`) does this for CLI workers
 
 | `event`              | `AgentEvent`                                              |
 | -------------------- | --------------------------------------------------------- |
-| `session_start`      | `{ kind: 'sessionStart', source, cwd }`                   |
+| `session_start`      | `{ kind: 'sessionStart', source, cwd, label? }`           |
 | `tool_start`         | `{ kind: 'toolStart', toolId: tool.id, toolName: tool.name, input: tool.input }` |
 | `tool_end`           | `{ kind: 'toolEnd', toolId: tool.id }`                    |
 | `turn_end`           | `{ kind: 'turnEnd' }`                                     |
@@ -53,7 +53,9 @@ office server. The `ao-run` wrapper (`tools/ao-run/`) does this for CLI workers
 
 `normalizeHookEvent` returns `null` (ignore) for a body that is not an object, has `v !== 1`,
 an unknown `event`, a missing/empty/over-long `session_id`, or a `tool_*` event without `tool.id`.
-It never throws.
+It never throws. On `session_start`, `label` is kept only when it is a string: control characters
+are removed, whitespace is collapsed and trimmed, and the result is cut to 40 characters; empty
+after sanitizing leaves it unset. The label is shown as the character's Nickname.
 
 ## What `ao-run` sends for an OpenCode worker (`opencode run --format json`)
 

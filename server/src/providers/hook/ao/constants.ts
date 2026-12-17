@@ -19,6 +19,9 @@ export const AO_WIRE_VERSION = 1;
 /** Longest `session_id` accepted; a longer one is ignored. */
 export const AO_SESSION_ID_MAX_LENGTH = 200;
 
+/** Longest `label` kept, after sanitizing; a longer one is cut. */
+export const AO_LABEL_MAX_LENGTH = 40;
+
 /** The wire `event` names (docs/ao/wire-format.md). */
 export const AO_EVENT_SESSION_START = 'session_start';
 export const AO_EVENT_TOOL_START = 'tool_start';
