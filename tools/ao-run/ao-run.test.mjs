@@ -228,3 +228,25 @@ test('end-to-end: --dry-run wraps a command', () => {
   assert.equal(events.at(-1).reason, 'exit 0');
   assert.equal(events.at(-1).v, 1);
 });
+
+test('readServerInfo: reads `token` (what the standalone server writes) and falls back to `authToken`', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ao-run-si-'));
+  try {
+    const a = path.join(dir, 'a.json');
+    fs.writeFileSync(a, JSON.stringify({ port: 7411, pid: 1, token: 'tok-a' }));
+    assert.deepEqual(readServerInfo(a), { port: 7411, authToken: 'tok-a' });
+    const b = path.join(dir, 'b.json');
+    fs.writeFileSync(b, JSON.stringify({ port: 7411, authToken: 'tok-b' }));
+    assert.deepEqual(readServerInfo(b), { port: 7411, authToken: 'tok-b' });
+    const c = path.join(dir, 'c.json');
+    fs.writeFileSync(c, JSON.stringify({ port: 7411 }));
+    assert.deepEqual(readServerInfo(c), { port: 7411, authToken: '' });
+  } finally {
+    fs.rmSync(path.join(dir, 'a.json'), { force: true });
+    fs.rmSync(path.join(dir, 'b.json'), { force: true });
+    fs.rmSync(path.join(dir, 'c.json'), { force: true });
+    fs.rmdirSync(dir);
+  }
+});

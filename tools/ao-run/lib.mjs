@@ -102,7 +102,10 @@ export function readServerInfo(file) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
     const port = typeof data.port === 'string' ? Number(data.port) : data.port;
     if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
-    const authToken = typeof data.authToken === 'string' ? data.authToken : '';
+    // The standalone server writes the secret as `token`; embedded (VS Code)
+    // builds and older docs call it `authToken`. Accept either.
+    const secret = typeof data.token === 'string' && data.token ? data.token : data.authToken;
+    const authToken = typeof secret === 'string' ? secret : '';
     return { port, authToken };
   } catch {
     return null;

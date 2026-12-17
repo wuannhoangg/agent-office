@@ -9,8 +9,8 @@ office server. The `ao-run` wrapper (`tools/ao-run/`) does this for CLI workers
 
 `POST http://127.0.0.1:<port>/api/hooks/ao`
 
-- `port` and `authToken` come from `~/.pixel-agents/server.json` (`{ port, pid, authToken }`).
-- Header: `Authorization: Bearer <authToken>`, `Content-Type: application/json`.
+- `port` and the token come from `~/.pixel-agents/server.json`. The standalone server writes `{ port, pid, token, ... }`; `authToken` is accepted as an alias (older docs and embedded builds).
+- Header: `Authorization: Bearer <token>`, `Content-Type: application/json`.
 - Loopback only. A producer must refuse any host other than `127.0.0.1`, `localhost`, `::1`.
 - Producers are fire-and-forget: timeout 1500 ms, any failure is ignored, never blocks or fails the worker.
 
