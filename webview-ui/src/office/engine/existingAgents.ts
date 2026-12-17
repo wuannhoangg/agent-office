@@ -44,6 +44,8 @@ export interface ExistingAgentsOffice {
     preferredSeatId?: string,
     skipSpawnEffect?: boolean,
     directoryName?: string,
+    nearAgentId?: number,
+    nickname?: string,
   ) => void;
   setHeadless: (id: number, headless: boolean) => void;
   /** Start an agent at rest: not working, resting in its chair if it has one. */
@@ -62,7 +64,7 @@ export interface ExistingAgentsOffice {
  * an agent starts out idle, resting in its chair, instead of typing at a turn long over.
  */
 export function restoreAgent(os: ExistingAgentsOffice, p: PendingAgent): void {
-  os.addAgent(p.id, p.palette, p.repeat, p.seatId, true, p.directoryName);
+  os.addAgent(p.id, p.palette, p.repeat, p.seatId, true, p.directoryName, undefined, p.nickname);
   if (p.isHeadless) os.setHeadless(p.id, true);
   if (p.worktree) os.setAgentWorktree?.(p.id, p.worktree);
   if (p.nickname) os.setAgentNickname?.(p.id, p.nickname);

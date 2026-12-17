@@ -342,6 +342,7 @@ webview-ui/                          React 19 + Canvas UI (depends only on core/
         buildoutPlayer.ts            BuildoutPlayer (os.buildout): the Buildout playing — plan, clock, frame, tile maps (start/stop/advance, layout(), tileMap(), render())
         blink.ts                     Each character's blink clock (startBlink/tickBlink, skewed random gaps, some doubles, fewer while working)
         officeState.ts               Game world (layout, characters, seats, selection, subagents, consent greeter)
+        tierZones.ts                 Pure Nickname → preferred Area labels rule table for tier-zone seating
         gameLoop.ts                  rAF loop with delta-time cap (0.1 s)
         renderer.ts                  Canvas: tiles, z-sorted entities, overlays; renderFrame(ctx, FrameInput)
         editorOverlay.ts             The layout editor's overlays, drawn by renderFrame: grid, ghost border, section outlines, ghost previews, marquee, selection highlights + buttons (renderEditorOverlay; EditorRenderState, GhostSprite)

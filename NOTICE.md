@@ -32,5 +32,6 @@ unchanged (see `LICENSE`); this file records where the code came from.
 - `ao` `label`: sanitized on `session_start` (control chars removed, whitespace collapsed, max 40 chars) and shown as the character's Nickname through adoption.
 - Default office layout: `scripts/gen-agent-office-layout.mjs` generates `webview-ui/public/assets/default-layout-2.json` (Brain, Free Pool, Gemini Lab, Haiku Desk, Lounge; revision 2), checked by `server/__tests__/agentOfficeLayout.test.ts`.
 - User-visible name changed to Agent Office
+- Tier-zone seating by Nickname (`webview-ui/src/office/engine/tierZones.ts`): Brain / Free Pool / Gemini Lab / Haiku Desk areas, with non-Brain spillover before the Brain desk
 
 (Updated as work lands.)

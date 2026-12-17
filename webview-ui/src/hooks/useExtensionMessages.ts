@@ -492,6 +492,7 @@ export function useExtensionMessages(
             undefined,
             parentCh?.directoryName,
             teammateParentId,
+            msg.nickname as string | undefined,
           );
           noteDirectoryName(parentCh?.directoryName);
           // Set team metadata on the character

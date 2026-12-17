@@ -53,6 +53,7 @@ import { advanceMatrixEffect, startMatrixEffect } from './matrixEffectState.js';
 import { createPet, updatePet } from './petEntity.js';
 import { PiecesController } from './piecesController.js';
 import { anchorTile, closestFreeSeat } from './seatPlacement.js';
+import { BRAIN_ZONE, zonesForNickname } from './tierZones.js';
 import { VisitsController } from './visitsController.js';
 
 /** Whether a character sits in a chair: helpers stand by their lead, and a
@@ -330,7 +331,7 @@ export class OfficeState {
     // Second pass: assign remaining characters to free seats
     for (const ch of this.characters.values()) {
       if (ch.seatId || !takesSeat(ch)) continue;
-      const seatId = this.findFreeSeat(ch.directoryName);
+      const seatId = this.findFreeSeat(ch.directoryName, ch.nickname);
       if (seatId) {
         this.seats.get(seatId)!.assigned = true;
         ch.seatId = seatId;
@@ -519,35 +520,51 @@ export class OfficeState {
   }
 
   /**
-   * 3-stage seat picker for top-level agents.
+   * Seat picker for top-level agents.
    *
-   *   Stage 1: If `directoryName` is given and `areaMappings[directoryName]` lists
-   *            Area labels, prefer free seats whose tile is labeled with one
-   *            of those areas.
-   *   Stage 2: Prefer free seats whose tile has NO area label (unzoned).
-   *   Stage 3: Any free seat.
+   * Wanted Area labels are `areaMappings[directoryName]` when non-empty (explicit
+   * user configuration wins), else `zonesForNickname(nickname)`.
+   *
+   *   Stage 1:  Free seats in the wanted labels.
+   *   Stage 1b: When the wanted labels exclude Brain, free seats in some other
+   *             Area but NOT Brain (a worker spills into Gemini Lab / Haiku /
+   *             Lounge before taking the Brain desk).
+   *   Stage 2:  Prefer free seats whose tile has NO area label (unzoned).
+   *   Stage 3:  Any free seat.
    *
    * Each stage routes through `pickFromSeats` for the PC-bias rule, over
    * `seatChoices` (a seat at a PC with a live PC shell only once no other is
-   * free). Returns null only when every seat is already occupied. Passing `undefined`
-   * preserves pre-Areas single-stage behavior (skips Stage 1; Stage 2 picks
-   * unzoned seats from a layout without `areaTiles`, which is every seat).
+   * free). Returns null only when every seat is already occupied. A layout with
+   * no matching Area labels preserves pre-Areas single-stage behavior (Stage 2
+   * picks every seat).
    */
-  private findFreeSeat(directoryName?: string): string | null {
+  private findFreeSeat(directoryName?: string, nickname?: string): string | null {
     const freeSeats = this.seatChoices();
     if (freeSeats.length === 0) return null;
 
     const areaLabels = directoryName ? this.areaMappings[directoryName] : undefined;
+    const wantedLabels =
+      areaLabels && areaLabels.length > 0 ? areaLabels : zonesForNickname(nickname);
+    const wanted = new Set(wantedLabels);
 
-    // Stage 1 — in-area seats for the Directory's mapped Area labels.
-    if (areaLabels && areaLabels.length > 0) {
-      const wanted = new Set(areaLabels);
+    // Stage 1 — in-area seats for the wanted Area labels.
+    if (wantedLabels.length > 0) {
       const inArea = freeSeats.filter((uid) => {
         const label = this.seatZone(uid);
         return label !== null && wanted.has(label);
       });
       const pick = this.pickFromSeats(inArea);
       if (pick) return pick;
+    }
+
+    // Stage 1b — any other Area except Brain, when Brain was not wanted.
+    if (!wanted.has(BRAIN_ZONE)) {
+      const otherAreas = freeSeats.filter((uid) => {
+        const label = this.seatZone(uid);
+        return label !== null && label !== BRAIN_ZONE;
+      });
+      const pick1b = this.pickFromSeats(otherAreas);
+      if (pick1b) return pick1b;
     }
 
     // Stage 2 — unzoned seats (no area label, or layout has no areas at all).
@@ -623,6 +640,7 @@ export class OfficeState {
     skipSpawnEffect?: boolean,
     directoryName?: string,
     nearAgentId?: number,
+    nickname?: string,
   ): void {
     if (this.characters.has(id)) return;
 
@@ -655,7 +673,7 @@ export class OfficeState {
       seatId = this.closestSeatChoice(anchorAt.col, anchorAt.row);
     }
     if (!seatId) {
-      seatId = this.findFreeSeat(directoryName);
+      seatId = this.findFreeSeat(directoryName, nickname);
     }
 
     let ch: Character;
@@ -771,6 +789,8 @@ export class OfficeState {
       taken ?? seatId,
       taken !== null ? true : undefined,
       directoryName,
+      undefined,
+      nickname,
     );
     if (taken !== null) this.replaceGreeterWith(id);
   }
