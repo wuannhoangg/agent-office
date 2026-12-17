@@ -229,7 +229,14 @@ function registerHookRoute(app: FastifyInstance, options: HttpServerOptions): vo
       const { providerId } = request.params;
       const event = request.body;
 
-      if (event.session_id && event.hook_event_name) {
+      // Each provider decides whether the body is one of its events (Claude:
+      // `hook_event_name`; ao: `v` + `event`, docs/ao/wire-format.md). An
+      // unregistered id keeps the legacy Claude-shaped gate.
+      const provider = hookProviderById(providerId);
+      const isHookEvent = provider
+        ? provider.normalizeHookEvent(event) !== null
+        : Boolean(event?.session_id && event.hook_event_name);
+      if (isHookEvent) {
         options.onHookEvent?.(providerId, event);
       }
 

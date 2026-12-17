@@ -50,9 +50,15 @@ export function returningToOffice(provider: Pick<HookProvider, 'usageBridge'>): 
  */
 export function hooksConsentRequest(
   state: ConsentGateState,
-  provider: Pick<HookProvider, 'id' | 'consentDisclosure' | 'isCliInstalled'>,
+  provider: Pick<HookProvider, 'id' | 'consentDisclosure' | 'isCliInstalled' | 'installsHooks'>,
 ): HooksConsentRequest | null {
-  if (state.installed || state.consentAnswered || !state.hooksEnabled || !state.privileged) {
+  if (
+    provider.installsHooks === false ||
+    state.installed ||
+    state.consentAnswered ||
+    !state.hooksEnabled ||
+    !state.privileged
+  ) {
     return null;
   }
   return { ...replayedConsentRequest(provider), ...(state.returning ? { returning: true } : {}) };
@@ -79,11 +85,18 @@ export function replayedConsentRequest(
  * hook provider's ask, then the MCP's where offered). Both surfaces answer it with this; the answers are the usual ones.
  */
 export function replayIntroAsks(
-  providers: readonly Pick<HookProvider, 'id' | 'consentDisclosure' | 'isCliInstalled'>[],
+  providers: readonly Pick<
+    HookProvider,
+    'id' | 'consentDisclosure' | 'isCliInstalled' | 'installsHooks'
+  >[],
   officeMcp: { replayAsk(send: (message: ServerMessage) => void): void } | undefined,
   send: (message: Record<string, unknown>) => void,
 ): void {
-  for (const provider of providers) send({ ...replayedConsentRequest(provider) });
+  for (const provider of providers) {
+    // A provider that installs nothing has no ask to replay.
+    if (provider.installsHooks === false) continue;
+    send({ ...replayedConsentRequest(provider) });
+  }
   officeMcp?.replayAsk((m) => send({ ...m }));
 }
 

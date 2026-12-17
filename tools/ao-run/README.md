@@ -15,4 +15,4 @@ node tools/ao-run/ao-run.mjs --source agy --label reviewer --cwd ../repo -- agy 
 # Debug: print events as JSON lines on stderr instead of POSTing
 node tools/ao-run/ao-run.mjs --dry-run -- node -e "console.log(1)"
 ```
-Tests: `node --test tools/ao-run` (or `node --test tools/ao-run/*.test.mjs`).
+Tests: `node --test "tools/ao-run/*.test.mjs"` (a bare directory argument fails on Node 24).

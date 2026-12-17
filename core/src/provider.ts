@@ -267,6 +267,17 @@ export interface HookProvider {
   uninstallHooks(): Promise<void>;
   /** Check if hooks are currently installed. */
   areHooksInstalled(): Promise<boolean>;
+  /** Whether this provider ever installs anything (hook scripts, CLI settings).
+   *  False = it installs nothing: the consent gate never asks about it (not at
+   *  the Intro, not by Replay the Intro) and the office writes no CLI settings
+   *  for it. The `ao` provider is the one: workers POST events over HTTP and
+   *  nothing is installed. Absent = true. */
+  readonly installsHooks?: boolean;
+  /** Whether this provider's sessions appear without their folder being a
+   *  configured Directory and with Watch All Sessions off (`ao` workers run
+   *  wherever ao-run was started). Absent = the usual Directory / Watch All
+   *  Sessions rule. */
+  readonly adoptsSessionsAnywhere?: boolean;
   /** First-run consent copy for THIS provider's hook install: the headline labels the ask, the summary is its one line
    *  beside the Intro's checkbox, the disclosure its full terms behind "Read more" (what is written, what data moves,
    *  how to undo). The method, the headline and the disclosure are required — a provider that installs anything must

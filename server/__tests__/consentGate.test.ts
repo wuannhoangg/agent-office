@@ -9,9 +9,10 @@ import {
 import {
   consentActionFor,
   hooksConsentRequest,
+  replayIntroAsks,
   returningToOffice,
 } from '../src/providers/hook/consentGate.js';
-import { claudeProvider } from '../src/providers/index.js';
+import { aoProvider, claudeProvider } from '../src/providers/index.js';
 
 /**
  * consentGate is the ONE place both surfaces decide whether to ask for hooks consent and what an answer means, per
@@ -92,6 +93,33 @@ describe('hooksConsentRequest — when to ask', () => {
   // is discarded. The privilege check gates the ASK, not just the response.
   it('never asks an unprivileged client, even when everything else lines up', () => {
     expect(hooksConsentRequest({ ...askable, privileged: false }, claudeProvider)).toBeNull();
+  });
+
+  // A provider that installs nothing (ao) has no ask: nothing to approve, no
+  // settings file to touch. Claude's ask and its copy are unchanged.
+  it('never asks a provider that installs nothing, and still asks Claude', () => {
+    expect(aoProvider.installsHooks).toBe(false);
+    expect(hooksConsentRequest(askable, aoProvider)).toBeNull();
+    expect(hooksConsentRequest(askable, claudeProvider)).toMatchObject({
+      type: 'hooksConsentRequest',
+      providerId: 'claude',
+      headline: CONSENT_INSTALL_HEADLINE,
+      summary: CONSENT_SUMMARY,
+      disclosure: CONSENT_DISCLOSURE,
+    });
+  });
+
+  it('Replay the Intro skips a provider that installs nothing and still replays Claude', () => {
+    const sent: Array<Record<string, unknown>> = [];
+    replayIntroAsks([claudeProvider, aoProvider], undefined, (m) => sent.push(m));
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      type: 'hooksConsentRequest',
+      providerId: 'claude',
+      headline: CONSENT_INSTALL_HEADLINE,
+      summary: CONSENT_SUMMARY,
+      disclosure: CONSENT_DISCLOSURE,
+    });
   });
 });
 
